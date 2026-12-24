@@ -368,7 +368,7 @@ public class SavingDepositService {
     }
 
     private EarlyCancelRes cancelInstallment(Long userId, Long savingId) {
-        Installment installment = installmentRepository.findByIdAndUserIdWithAccount(savingId, userId)
+        Installment installment = installmentRepository.findByIdAndUserIdForUpdate(savingId, userId)
                 .orElseThrow(() -> new BusinessException(SavingErrorCode.INSTALLMENT_NOT_FOUND));
 
         validateInstallmentCancelable(installment);

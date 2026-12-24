@@ -2,7 +2,9 @@ package com.team10.backend.domain.saving.repository;
 
 import com.team10.backend.domain.saving.entity.Installment;
 import com.team10.backend.domain.saving.type.InstallmentStatus;
+import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -104,6 +106,18 @@ public interface InstallmentRepository extends JpaRepository<Installment, Long> 
           and i.user.id = :userId
           """)
     Optional<Installment> findByIdAndUserIdWithAccount(
+            @Param("installmentId") Long installmentId,
+            @Param("userId") Long userId
+    );
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("""
+          select i
+          from Installment i
+          where i.id = :installmentId
+          and i.user.id = :userId
+          """)
+    Optional<Installment> findByIdAndUserIdForUpdate(
             @Param("installmentId") Long installmentId,
             @Param("userId") Long userId
     );

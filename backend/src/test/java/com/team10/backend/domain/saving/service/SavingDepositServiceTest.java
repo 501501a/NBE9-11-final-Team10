@@ -547,7 +547,7 @@ class SavingDepositServiceTest {
         ReflectionTestUtils.setField(installment, "createdAt", LocalDateTime.of(2025, 12, 23, 0, 0));
         EarlyCancelReq request = new EarlyCancelReq(SavingProductType.INSTALLMENT);
 
-        when(installmentRepository.findByIdAndUserIdWithAccount(1L, 1L))
+        when(installmentRepository.findByIdAndUserIdForUpdate(1L, 1L))
                 .thenReturn(Optional.of(installment));
         when(accountLockService.lockTwoAccounts(activeAccount, installment.getSavingAccount()))
                 .thenReturn(new AccountLockService.LockedAccounts(activeAccount, installment.getSavingAccount()));
@@ -583,7 +583,7 @@ class SavingDepositServiceTest {
         assertThat(history.getBalanceBefore()).isEqualTo(2000000L);
         assertThat(history.getBalanceAfter()).isEqualTo(2100750L);
         assertThat(history.getMemo()).isEqualTo("적금 중도 해지 반환");
-        verify(installmentRepository).findByIdAndUserIdWithAccount(1L, 1L);
+        verify(installmentRepository).findByIdAndUserIdForUpdate(1L, 1L);
     }
 
     @Test
