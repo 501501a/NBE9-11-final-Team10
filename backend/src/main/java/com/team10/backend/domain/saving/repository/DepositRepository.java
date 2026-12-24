@@ -2,7 +2,9 @@ package com.team10.backend.domain.saving.repository;
 
 import com.team10.backend.domain.saving.entity.Deposit;
 import com.team10.backend.domain.saving.type.DepositStatus;
+import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -79,6 +81,18 @@ public interface DepositRepository extends JpaRepository<Deposit, Long> {
       and d.user.id = :userId
       """)
     Optional<Deposit> findByIdAndUserIdWithAccount(
+            @Param("depositId") Long depositId,
+            @Param("userId") Long userId
+    );
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("""
+      select d
+      from Deposit d
+      where d.id = :depositId
+      and d.user.id = :userId
+      """)
+    Optional<Deposit> findByIdAndUserIdForUpdate(
             @Param("depositId") Long depositId,
             @Param("userId") Long userId
     );

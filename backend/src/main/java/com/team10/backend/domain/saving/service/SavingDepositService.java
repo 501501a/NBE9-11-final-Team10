@@ -327,7 +327,7 @@ public class SavingDepositService {
 
 
     private EarlyCancelRes cancelDeposit(Long userId, Long savingId) {
-        Deposit deposit = depositRepository.findByIdAndUserIdWithAccount(savingId, userId)
+        Deposit deposit = depositRepository.findByIdAndUserIdForUpdate(savingId, userId)
                 .orElseThrow(() -> new BusinessException(SavingErrorCode.DEPOSIT_NOT_FOUND));
 
         validateDepositCancelable(deposit);
