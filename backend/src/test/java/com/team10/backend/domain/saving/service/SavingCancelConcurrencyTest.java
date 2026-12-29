@@ -43,7 +43,7 @@ import static org.mockito.Mockito.doAnswer;
 class SavingCancelConcurrencyTest {
 
     private static final long PRINCIPAL = 1_000_000L;
-    private static final long REFUND = 1_001_250L; // 원금 + 중도 해지 이자(1개월, 50%)
+    private static final long REFUND = 1_000_000L; // 원금만 (1개월 미만 해지는 이자 0원)
 
     @Autowired private SavingDepositService savingDepositService;
     @Autowired private UserRepository userRepository;

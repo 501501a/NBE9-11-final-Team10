@@ -589,10 +589,6 @@ public class SavingDepositService {
         long holdingMonths =
                 ChronoUnit.MONTHS.between(startDate, cancelDate); // 가입일부터 해지일까지 지난 개월 수
 
-        if (holdingMonths < 1) {
-            holdingMonths = 1; // 최소 1개월 계산
-        }
-
         return (long) (
                 deposit.getPrincipal()          // 예치 원금
                         * deposit.getInterestRate() // 연 이율(%)
@@ -612,10 +608,6 @@ public class SavingDepositService {
 
         long holdingMonths =
                 ChronoUnit.MONTHS.between(startDate, cancelDate); // 가입일부터 해지일까지지난 개월 수
-
-        if (holdingMonths < 1) {
-            holdingMonths = 1; // 최소 1개월은 계산되도록 보정
-        }
 
         return (long) (
                 installment.getPaidAmount()        // 실제 납입한 금액
