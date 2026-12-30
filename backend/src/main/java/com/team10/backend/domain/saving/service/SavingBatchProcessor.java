@@ -81,7 +81,7 @@ public class SavingBatchProcessor {
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public MaturityRes matureDeposit(Long depositId, Long userId) {
         Deposit deposit =
-                depositRepository.findByIdAndUserIdWithAccount(depositId, userId)
+                depositRepository.findByIdAndUserIdForUpdate(depositId, userId)
                         .orElseThrow(() -> new
                                 BusinessException(SavingErrorCode.DEPOSIT_NOT_FOUND));
 
@@ -90,7 +90,7 @@ public class SavingBatchProcessor {
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public MaturityRes matureDeposit(Long depositId) {
-        Deposit deposit = depositRepository.findByIdWithAccount(depositId)
+        Deposit deposit = depositRepository.findByIdForUpdate(depositId)
                 .orElseThrow(() -> new
                         BusinessException(SavingErrorCode.DEPOSIT_NOT_FOUND));
 

@@ -61,30 +61,6 @@ public interface DepositRepository extends JpaRepository<Deposit, Long> {
             @Param("today") LocalDate today
     );
 
-    @Query("""
-        select d
-        from Deposit d
-        join fetch d.withdrawAccount
-        join fetch d.savingAccount
-        where d.id = :depositId
-        """)
-    Optional<Deposit> findByIdWithAccount(
-            @Param("depositId") Long depositId
-    );
-
-    @Query("""
-      select d
-      from Deposit d
-      join fetch d.withdrawAccount
-      join fetch d.savingAccount
-      where d.id = :depositId
-      and d.user.id = :userId
-      """)
-    Optional<Deposit> findByIdAndUserIdWithAccount(
-            @Param("depositId") Long depositId,
-            @Param("userId") Long userId
-    );
-
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("""
       select d
@@ -95,5 +71,15 @@ public interface DepositRepository extends JpaRepository<Deposit, Long> {
     Optional<Deposit> findByIdAndUserIdForUpdate(
             @Param("depositId") Long depositId,
             @Param("userId") Long userId
+    );
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("""
+      select d
+      from Deposit d
+      where d.id = :depositId
+      """)
+    Optional<Deposit> findByIdForUpdate(
+            @Param("depositId") Long depositId
     );
 }

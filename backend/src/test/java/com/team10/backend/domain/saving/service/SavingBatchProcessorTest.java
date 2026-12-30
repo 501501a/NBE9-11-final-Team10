@@ -94,7 +94,7 @@ class SavingBatchProcessorTest {
         Deposit deposit = createDeposit(1L, DepositStatus.ACTIVE);
         ReflectionTestUtils.setField(deposit, "maturityDate", TODAY);
 
-        when(depositRepository.findByIdWithAccount(1L))
+        when(depositRepository.findByIdForUpdate(1L))
                 .thenReturn(Optional.of(deposit));
         when(accountLockService.lockTwoAccounts(activeAccount, deposit.getSavingAccount()))
                 .thenReturn(new AccountLockService.LockedAccounts(activeAccount, deposit.getSavingAccount()));
@@ -185,7 +185,7 @@ class SavingBatchProcessorTest {
     void matureSavingWithNotActiveStatus() {
         Deposit deposit = createDeposit(1L, DepositStatus.MATURED);
 
-        when(depositRepository.findByIdWithAccount(1L))
+        when(depositRepository.findByIdForUpdate(1L))
                 .thenReturn(Optional.of(deposit));
 
         assertThatThrownBy(() -> savingBatchProcessor.matureDeposit(1L))
@@ -199,7 +199,7 @@ class SavingBatchProcessorTest {
     void matureSavingBeforeMaturityDate() {
         Deposit deposit = createDeposit(1L, DepositStatus.ACTIVE);
 
-        when(depositRepository.findByIdWithAccount(1L))
+        when(depositRepository.findByIdForUpdate(1L))
                 .thenReturn(Optional.of(deposit));
 
         assertThatThrownBy(() -> savingBatchProcessor.matureDeposit(1L))
