@@ -86,30 +86,6 @@ public interface InstallmentRepository extends JpaRepository<Installment, Long> 
             @Param("today") LocalDate today
     );
 
-    @Query("""
-        select i
-        from Installment i
-        join fetch i.withdrawAccount
-        join fetch i.savingAccount
-        where i.id = :installmentId
-        """)
-    Optional<Installment> findByIdWithAccount(
-            @Param("installmentId") Long installmentId
-    );
-
-    @Query("""
-          select i
-          from Installment i
-          join fetch i.withdrawAccount
-          join fetch i.savingAccount
-          where i.id = :installmentId
-          and i.user.id = :userId
-          """)
-    Optional<Installment> findByIdAndUserIdWithAccount(
-            @Param("installmentId") Long installmentId,
-            @Param("userId") Long userId
-    );
-
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("""
           select i
@@ -120,5 +96,15 @@ public interface InstallmentRepository extends JpaRepository<Installment, Long> 
     Optional<Installment> findByIdAndUserIdForUpdate(
             @Param("installmentId") Long installmentId,
             @Param("userId") Long userId
+    );
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("""
+          select i
+          from Installment i
+          where i.id = :installmentId
+          """)
+    Optional<Installment> findByIdForUpdate(
+            @Param("installmentId") Long installmentId
     );
 }
