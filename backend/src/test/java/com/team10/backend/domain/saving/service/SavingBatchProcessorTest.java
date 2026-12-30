@@ -140,7 +140,7 @@ class SavingBatchProcessorTest {
         Installment installment = createInstallment(1L, InstallmentStatus.ACTIVE);
         ReflectionTestUtils.setField(installment, "maturityDate", TODAY);
 
-        when(installmentRepository.findByIdWithAccount(1L))
+        when(installmentRepository.findByIdForUpdate(1L))
                 .thenReturn(Optional.of(installment));
         when(accountLockService.lockTwoAccounts(activeAccount, installment.getSavingAccount()))
                 .thenReturn(new AccountLockService.LockedAccounts(activeAccount, installment.getSavingAccount()));
@@ -214,7 +214,7 @@ class SavingBatchProcessorTest {
         Installment installment = createInstallment(1L, InstallmentStatus.ACTIVE);
         ReflectionTestUtils.setField(installment, "nextPaymentDate", TODAY);
 
-        when(installmentRepository.findByIdWithAccount(1L))
+        when(installmentRepository.findByIdForUpdate(1L))
                 .thenReturn(Optional.of(installment));
         when(accountLockService.lockTwoAccounts(activeAccount, installment.getSavingAccount()))
                 .thenReturn(new AccountLockService.LockedAccounts(activeAccount, installment.getSavingAccount()));
@@ -257,7 +257,7 @@ class SavingBatchProcessorTest {
         ReflectionTestUtils.setField(installment, "nextPaymentDate", TODAY);
         ReflectionTestUtils.setField(activeAccount, "balance", 50000L);
 
-        when(installmentRepository.findByIdWithAccount(1L))
+        when(installmentRepository.findByIdForUpdate(1L))
                 .thenReturn(Optional.of(installment));
         when(accountLockService.lockTwoAccounts(activeAccount, installment.getSavingAccount()))
                 .thenReturn(new AccountLockService.LockedAccounts(activeAccount, installment.getSavingAccount()));
@@ -281,7 +281,7 @@ class SavingBatchProcessorTest {
         ReflectionTestUtils.setField(installment, "nextPaymentDate", TODAY);
         ReflectionTestUtils.setField(activeAccount, "status", AccountStatus.CLOSED);
 
-        when(installmentRepository.findByIdWithAccount(1L))
+        when(installmentRepository.findByIdForUpdate(1L))
                 .thenReturn(Optional.of(installment));
         when(accountLockService.lockTwoAccounts(activeAccount, installment.getSavingAccount()))
                 .thenReturn(new AccountLockService.LockedAccounts(activeAccount, installment.getSavingAccount()));

@@ -45,7 +45,7 @@ public class SavingBatchProcessor {
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void processInstallmentPayment(Long installmentId) {
         Installment installment =
-                installmentRepository.findByIdWithAccount(installmentId)
+                installmentRepository.findByIdForUpdate(installmentId)
                         .orElseThrow(() -> new
                                 BusinessException(SavingErrorCode.INSTALLMENT_NOT_FOUND));
 
@@ -138,7 +138,7 @@ public class SavingBatchProcessor {
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public MaturityRes matureInstallment(Long installmentId, Long userId) {
         Installment installment =
-                installmentRepository.findByIdAndUserIdWithAccount(installmentId,
+                installmentRepository.findByIdAndUserIdForUpdate(installmentId,
                                 userId)
                         .orElseThrow(() -> new
                                 BusinessException(SavingErrorCode.INSTALLMENT_NOT_FOUND));
@@ -149,7 +149,7 @@ public class SavingBatchProcessor {
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public MaturityRes matureInstallment(Long installmentId) {
         Installment installment =
-                installmentRepository.findByIdWithAccount(installmentId)
+                installmentRepository.findByIdForUpdate(installmentId)
                         .orElseThrow(() -> new
                                 BusinessException(SavingErrorCode.INSTALLMENT_NOT_FOUND));
 
