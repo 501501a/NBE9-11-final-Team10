@@ -616,14 +616,23 @@ public class SavingDepositService {
         long holdingMonths =
                 ChronoUnit.MONTHS.between(startDate, interestEndDate); // 가입일부터 해지일과 만기일 중 빠른 날까지 지난 개월 수
 
+        // 납입 횟수
+        long paidCount = installment.getPaidAmount() / installment.getMonthlyAmount();
+
+        // 납입금마다 맡긴 개월 수의 합 (한 달에 한 번씩 냈으므로 한 달씩 줄어듦)
+        long totalMonths = 0;
+        for (int i = 0; i < paidCount; i++) {
+            totalMonths += Math.max(0, holdingMonths - i); // 월말 가입이면 마이너스가 될 수 있어 0으로 막음
+        }
+
         return (long) (
-                installment.getPaidAmount()        // 실제 납입한 금액
+                installment.getMonthlyAmount()          // 월 납입금
                         * installment.getInterestRate() // 연 이율(%)
-                        / PERCENT_DIVISOR          // 퍼센트를 소수로 변환
-                        / MONTHS_IN_YEAR           // 연 이율을 월 이율로 변환
-                        * holdingMonths            // 실제 유지한 개월 수
+                        / PERCENT_DIVISOR               // 퍼센트를 소수로 변환
+                        / MONTHS_IN_YEAR                // 연 이율을 월 이율로 변환
+                        * totalMonths                   // 납입금별 맡긴 개월 수의 합
                         / EARLY_CANCEL_INTEREST_RATE_DIVISOR // 중도 해지라서 이자의 50%만 지급
-      );
+        );
     }
 
     private Long calculateInstallmentExpectedInterest(Installment installment) {
