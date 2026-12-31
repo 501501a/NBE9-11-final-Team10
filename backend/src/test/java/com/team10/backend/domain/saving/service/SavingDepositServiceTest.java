@@ -490,8 +490,6 @@ class SavingDepositServiceTest {
     }
 
 
-
-
     @Test
     @DisplayName("가입중 예금을 중도 해지한다")
     void cancelDeposit() {
@@ -587,6 +585,41 @@ class SavingDepositServiceTest {
     }
 
     @Test
+    @DisplayName("납입에 실패한 적금도 중도 해지할 수 있다")
+    void cancelInstallment_whenPaymentFailed() {
+        // 준비: 납입에 실패한 적금 만들기
+        Installment installment = createInstallment(1L, InstallmentStatus.PAYMENT_FAILED);
+
+        // 이자 계산에 쓰는 가입일
+        ReflectionTestUtils.setField(installment, "createdAt", LocalDateTime.of(
+                2025,
+                12,
+                23,
+                0,
+                0
+        ));
+        // 적금을 해지하겠다는 요청
+        EarlyCancelReq request = new EarlyCancelReq(SavingProductType.INSTALLMENT);
+
+        // 적금을 찾으면 위에서 만든 적금을 돌려주기
+        when(installmentRepository.findByIdAndUserIdForUpdate(1L, 1L))
+                .thenReturn(Optional.of(installment));
+        // 계좌를 잠그면 입출금 계좌와 적금 계좌를 돌려주기
+        when(accountLockService.lockTwoAccounts(activeAccount, installment.getSavingAccount()))
+                .thenReturn(new AccountLockService.LockedAccounts(activeAccount, installment.getSavingAccount()));
+
+        // 실행: 해지하기
+        EarlyCancelRes response = savingDepositService.cancelSaving(1L, 1L, request);
+
+        // 확인 1: 적금이 해지 상태가 됐나?
+        assertThat(installment.getStatus()).isEqualTo(InstallmentStatus.CANCELLED);
+        // 확인 2: 적금 계좌에 갇힌 돈이 0원이 됐나?
+        assertThat(installment.getSavingAccount().getBalance()).isEqualTo(0L);
+        // 확인 3: 입출금 계좌로 돈이 돌아왔나?
+        assertThat(activeAccount.getBalance()).isEqualTo(2100750L);
+    }
+
+    @Test
     @DisplayName("가입중 상태가 아니면 중도 해지에 실패한다")
     void cancelSavingWithNotActiveStatus() {
         Deposit deposit = createDeposit(1L, DepositStatus.MATURED);
@@ -600,7 +633,6 @@ class SavingDepositServiceTest {
                 .extracting("errorCode")
                 .isEqualTo(SavingErrorCode.SAVING_CANCEL_NOT_ALLOWED);
     }
-
 
 
     @Test

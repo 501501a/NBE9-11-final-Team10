@@ -431,7 +431,7 @@ public class SavingDepositService {
     }
 
     private void validateInstallmentCancelable(Installment installment) {
-        if (installment.getStatus() != InstallmentStatus.ACTIVE) {
+        if (installment.getStatus() != InstallmentStatus.ACTIVE && installment.getStatus() != InstallmentStatus.PAYMENT_FAILED) {
             throw new BusinessException(SavingErrorCode.SAVING_CANCEL_NOT_ALLOWED);
         }
     }
