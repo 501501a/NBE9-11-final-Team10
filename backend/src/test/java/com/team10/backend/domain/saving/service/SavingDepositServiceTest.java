@@ -620,6 +620,32 @@ class SavingDepositServiceTest {
     }
 
     @Test
+    @DisplayName("만기일이 지난 적금을 해지하면 이자는 만기일까지만 계산한다")
+    void cancelInstallment_afterMaturity_countsInterestUntilMaturityDate() {
+        // 준비: 납입에 실패한 적금. 3년 전에 가입했고 2년 전에 만기가 지남
+        Installment installment = createInstallment(1L, InstallmentStatus.PAYMENT_FAILED);
+        ReflectionTestUtils.setField(installment, "createdAt", LocalDateTime.of(2023, 6, 23, 0, 0));
+        ReflectionTestUtils.setField(installment, "maturityDate", LocalDate.of(2024, 6, 23));
+
+        // 적금을 해지하겠다는 요청
+        EarlyCancelReq request = new EarlyCancelReq(SavingProductType.INSTALLMENT);
+
+        // 적금을 찾으면 위에서 만든 적금을 돌려주기
+        when(installmentRepository.findByIdAndUserIdForUpdate(1L, 1L))
+                .thenReturn(Optional.of(installment));
+        // 계좌를 잠그면 입출금 계좌와 적금 계좌를 돌려주기
+        when(accountLockService.lockTwoAccounts(activeAccount, installment.getSavingAccount()))
+                .thenReturn(new AccountLockService.LockedAccounts(activeAccount, installment.getSavingAccount()));
+
+
+        // 실행: 해지하기
+        EarlyCancelRes response = savingDepositService.cancelSaving(1L, 1L, request);
+
+        // 확인: 이자가 만기일까지만 계산됐나?
+        assertThat(response.interestAmount()).isEqualTo(1500L);
+    }
+
+    @Test
     @DisplayName("가입중 상태가 아니면 중도 해지에 실패한다")
     void cancelSavingWithNotActiveStatus() {
         Deposit deposit = createDeposit(1L, DepositStatus.MATURED);

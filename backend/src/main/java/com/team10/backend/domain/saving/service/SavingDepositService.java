@@ -606,8 +606,15 @@ public class SavingDepositService {
         LocalDate cancelDate =
                 LocalDate.now(clock); // 중도 해지일
 
+        LocalDate maturityDate = installment.getMaturityDate(); // 만기일
+
+        LocalDate interestEndDate = cancelDate;
+        if (cancelDate.isAfter(maturityDate)) {
+            interestEndDate = maturityDate;
+        }
+
         long holdingMonths =
-                ChronoUnit.MONTHS.between(startDate, cancelDate); // 가입일부터 해지일까지지난 개월 수
+                ChronoUnit.MONTHS.between(startDate, interestEndDate); // 가입일부터 해지일과 만기일 중 빠른 날까지 지난 개월 수
 
         return (long) (
                 installment.getPaidAmount()        // 실제 납입한 금액
