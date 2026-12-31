@@ -646,6 +646,57 @@ class SavingDepositServiceTest {
     }
 
     @Test
+    @DisplayName("여러 번 낸 적금을 해지하면 낸 돈마다 맡긴 기간만큼만 이자를 계산한다")
+    void cancelInstallment_withSeveralPayments_countsInterestPerPayment() {
+        // 준비: 5개월 전에 가입해서 오늘까지 10만 원씩 6번 낸 정상 적금
+        Installment installment = createInstallment(1L, InstallmentStatus.ACTIVE);
+        ReflectionTestUtils.setField(installment, "createdAt", LocalDateTime.of(2026, 1, 23, 0, 0));
+        ReflectionTestUtils.setField(installment, "paidAmount", 600000L);
+        // 적금 계좌에는 처음 낸 10만 원만 있어서, 나머지 5번 낸 돈을 넣어 줌
+        installment.getSavingAccount().deposit(500000L);
+
+        // 적금을 해지하겠다는 요청
+        EarlyCancelReq request = new EarlyCancelReq(SavingProductType.INSTALLMENT);
+
+        // 적금을 찾으면 위에서 만든 적금을 돌려주기
+        when(installmentRepository.findByIdAndUserIdForUpdate(1L, 1L))
+                .thenReturn(Optional.of(installment));
+        // 계좌를 잠그면 입출금 계좌와 적금 계좌를 돌려주기
+        when(accountLockService.lockTwoAccounts(activeAccount, installment.getSavingAccount()))
+                .thenReturn(new AccountLockService.LockedAccounts(activeAccount, installment.getSavingAccount()));
+
+        // 실행: 해지하기
+        EarlyCancelRes response = savingDepositService.cancelSaving(1L, 1L, request);
+
+        // 확인: 낸 돈마다 맡긴 기간만큼만 이자를 줬나?
+        assertThat(response.interestAmount()).isEqualTo(1875L);
+    }
+
+    @Test
+    @DisplayName("월말에 가입해 한 달이 안 됐는데 두 번 냈어도 이자가 마이너스가 되지 않는다")
+    void cancelInstallment_joinedAtMonthEnd_interestIsNotNegative() {
+        // 준비: 꽉 찬 한 달이 안 됐는데 2번 낸 적금 (1/31 가입, 2/28 납입과 같은 상황)
+        Installment installment = createInstallment(1L, InstallmentStatus.ACTIVE);
+        ReflectionTestUtils.setField(installment, "createdAt", LocalDateTime.of(2026, 5, 31, 0, 0));
+        ReflectionTestUtils.setField(installment, "paidAmount", 200000L);
+        // 적금 계좌에는 처음 낸 10만 원만 있어서, 두 번째로 낸 돈을 넣어 줌
+        installment.getSavingAccount().deposit(100000L);
+
+        EarlyCancelReq request = new EarlyCancelReq(SavingProductType.INSTALLMENT);
+
+        when(installmentRepository.findByIdAndUserIdForUpdate(1L, 1L))
+                .thenReturn(Optional.of(installment));
+        when(accountLockService.lockTwoAccounts(activeAccount, installment.getSavingAccount()))
+                .thenReturn(new AccountLockService.LockedAccounts(activeAccount, installment.getSavingAccount()));
+
+        // 실행: 해지하기
+        EarlyCancelRes response = savingDepositService.cancelSaving(1L, 1L, request);
+
+        // 확인: 이자가 마이너스가 아니라 0원인가?
+        assertThat(response.interestAmount()).isEqualTo(0L);
+    }
+
+    @Test
     @DisplayName("가입중 상태가 아니면 중도 해지에 실패한다")
     void cancelSavingWithNotActiveStatus() {
         Deposit deposit = createDeposit(1L, DepositStatus.MATURED);
